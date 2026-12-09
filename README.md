@@ -1,7 +1,5 @@
 # NEON TACTICS — 내일의 공격
 
-2026-10-13 로컬 개선: 호송·전원 탈출·연속 점유 과제를 추가했습니다. 닫았던 완료 결과도 저장 복원 시 다시 표시합니다. [검증과 한계](docs/verification.md) · [과제 근거](docs/provenance.md).
-
 세 기체의 이동·밀치기·끌기·교환으로 적의 공격선을 바꾸는 턴제 전술 게임입니다.
 
 [게임](https://hyungminyoon1.github.io/neon-tactics/) · [WEB LAB](https://hyungminyoon1.github.io/web-lab/) · [소스](https://github.com/HyungminYoon1/neon-tactics)
@@ -54,10 +52,8 @@ npm test
 npm run check
 ```
 
-로컬 모델/저장/순위 테스트 44개가 통과했습니다. 기존 12개 해답과 점수, 새 4개 목표의 합법 해답·실패, 명령/적 턴 미리보기, 저장 재실행·오염/크기/버전 경계, 도움 분리, 실제 독립 완료 요약, 순위 입력 검증을 포함합니다.
+`npm test`는 임무별 해답과 실패 조건, 적 턴 미리보기, 저장된 전투의 복원, 도움 사용 기록과 순위 입력을 검사합니다.
 
-현재 수정본의 브라우저 E2E/스크린샷, 원격 CI, 공개 배포는 메인 작업의 검증 대상입니다. 이전 브라우저 기록은 이번 수정본의 증거로 사용하지 않습니다. 실제 화면 캡처 절차와 해답은 [검증 기록](docs/verification.md)을 참고하세요.
-
-[구조](architecture.md) · [요구사항](requirements.md) · [결정 기록](docs/decisions.md)
+[구조](architecture.md) · [요구사항](requirements.md) · [결정 기록](docs/decisions.md) · [임무 설계 근거](docs/provenance.md) · [검증 기록](docs/verification.md)
 
 UTF-8 without BOM / CRLF.
