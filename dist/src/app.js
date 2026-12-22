@@ -98,6 +98,7 @@ function showDialog(name){stopEffects();focusReturn=document.activeElement;if(na
  }$(name).showModal();}
 $("campaign").addEventListener("click",()=>showDialog("campaign-dialog"));$("help").addEventListener("click",()=>showDialog("help-dialog"));for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>$(b.dataset.close).close());for(const dialog of document.querySelectorAll("dialog"))dialog.addEventListener("close",()=>{(focusReturn??board).focus({preventScroll:true});});for(const b of document.querySelectorAll("[data-cursor]"))b.addEventListener("click",()=>moveCursor(b.dataset.cursor));
 document.addEventListener("keydown",e=>{
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
  if(e.isComposing||e.keyCode===229)return;
  if(document.querySelector("dialog[open]")||!started||e.target!==board&&e.target!==document.body)return;const moves={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};if(moves[e.code]){e.preventDefault();moveCursor(moves[e.code]);return;}if(e.repeat)return;
  if(["Digit1","Digit2","Digit3"].includes(e.code)){e.preventDefault();selectUnit(["R","H","S"][Number(e.code.at(-1))-1]);}else if(e.code==="KeyQ"||e.code==="KeyE"){e.preventDefault();mode=e.code==="KeyQ"?"move":"skill";aiming=false;update();}else if(e.code==="Enter"||e.code==="Space"){e.preventDefault();confirm();}else if(e.code==="KeyZ"){e.preventDefault();undo();}else if(e.code==="KeyT"){e.preventDefault();finishTurn();}else if(e.code==="Escape"){mode="move";aiming=false;cursor={...state.units.find(u=>u.id===selected)};update();}
