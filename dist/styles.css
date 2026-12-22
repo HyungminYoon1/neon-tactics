@@ -11,3 +11,21 @@
 
 .lab-return { display: inline-flex; align-items: center; min-height: 44px; font: 600 12px/1.4 system-ui, sans-serif; letter-spacing: normal; color: #c3bee3; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 721px) { footer .lab-return { display: none; } }
+.save-warning:not([hidden]) {
+  position: fixed;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 8px 14px;
+  background: #fff2ce;
+  color: #593510;
+  border: 1px solid #b88137;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px #0002;
+  font: 600 13px/1.5 system-ui, sans-serif;
+}

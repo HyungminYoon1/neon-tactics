@@ -58,8 +58,9 @@ function update(){
 }
 function saveCurrent(){
  if(!started)return;
- if(replay.mode==="ranked"){text("save-status","기록 도전 · 자동 저장 없음");return;}
+ if(replay.mode==="ranked"){$("save-warning").hidden=true;text("save-status","기록 도전 · 자동 저장 없음");return;}
  save=rememberRun(save,replay);const result=persistSave(storage,save);
+ $("save-warning").hidden=result.ok;
  text("save-status",result.ok?(result.summaryOk?"이 기기에 저장됨":"저장됨 · 갤러리 동기화 실패"):"저장 불가 · 현재 탭에서만 유지");$("restore").disabled=!result.ok;$("welcome-restore").hidden=!result.ok;
 }
 function adopt(command){
@@ -118,7 +119,7 @@ $("welcome-master").addEventListener("click",()=>choose(16));$("start-ranked").a
 for(const button of document.querySelectorAll("[data-practice-level]"))button.addEventListener("click",()=>choose(Number(button.dataset.practiceLevel)));
 for(const id of ["welcome-restore","restore"])$(id).addEventListener("click",restore);
 $("clear-records").addEventListener("click",()=>showDialog("clear-dialog"));
-$("confirm-clear").addEventListener("click",()=>{const result=clearSave(storage);if(!result.ok){text("save-status","기기 기록을 삭제하지 못했습니다.");return;}save=emptySave();started=false;replay=null;capture=null;state=createRun(1);past=[];events=[];hinted=false;aiming=false;selected="R";cursor={...state.units[0]};$("hint-copy").hidden=true;$("restore").disabled=true;$("welcome-restore").hidden=true;text("save-status",result.summaryOk?"기록 삭제됨":"기록 삭제됨 · 갤러리 삭제 실패");$("clear-dialog").close();update();showDialog("welcome-dialog");});
+$("confirm-clear").addEventListener("click",()=>{const result=clearSave(storage);if(!result.ok){text("save-status","기기 기록을 삭제하지 못했습니다.");return;}$("save-warning").hidden=true;save=emptySave();started=false;replay=null;capture=null;state=createRun(1);past=[];events=[];hinted=false;aiming=false;selected="R";cursor={...state.units[0]};$("hint-copy").hidden=true;$("restore").disabled=true;$("welcome-restore").hidden=true;text("save-status",result.summaryOk?"기록 삭제됨":"기록 삭제됨 · 갤러리 삭제 실패");$("clear-dialog").close();update();showDialog("welcome-dialog");});
 $("welcome-dialog").addEventListener("cancel",e=>{if(!started)e.preventDefault();});
 $("zoom-fit").addEventListener("click",()=>setZoom(1));$("zoom-in").addEventListener("click",()=>setZoom(zoom+.5));$("zoom-out").addEventListener("click",()=>setZoom(zoom-.5));
 for(const b of document.querySelectorAll("[data-pan]"))b.addEventListener("click",()=>{const d={left:[-100,0],right:[100,0],up:[0,-100],down:[0,100]}[b.dataset.pan];document.querySelector(".board-scroll").scrollBy({left:d[0],top:d[1]});});
