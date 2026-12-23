@@ -75,6 +75,19 @@ $("result-close").addEventListener("click",()=>{resultDismissed=true;$("result-o
 function choose(id,runMode="practice"){
  stopEffects();capture=runMode==="ranked"?createRankedCapture():null;replay=capture?capture.start():newReplay(id,runMode);state=createRun(id);resultDismissed=false;started=true;selected="R";mode="move";cursor={...state.units[0]};aiming=false;past=[];events=[];hinted=runMode==="tutorial";$("hint-copy").hidden=true;board.dataset.mode=runMode;for(const d of document.querySelectorAll("dialog[open]"))d.close();saveCurrent();update();status(getLevel(id).brief);board.focus({preventScroll:true});
 }
+// At narrow widths the sticky command strip can cover all three unit cards.
+$("units").addEventListener("focusin", event => {
+ const unit = event.target;
+ requestAnimationFrame(() => {
+  if (document.activeElement !== unit || !unit.matches(":focus-visible")) return;
+  const bar = document.querySelector(".action-strip");
+  if (getComputedStyle(bar).position !== "sticky") return;
+  const rect = unit.getBoundingClientRect();
+  const bottom = Math.min(innerHeight, bar.getBoundingClientRect().top) - 8;
+  if (rect.bottom > bottom) window.scrollBy({top:rect.bottom-bottom,behavior:"instant"});
+  else if (rect.top < 8) window.scrollBy({top:rect.top-8,behavior:"instant"});
+ });
+});
 function selectUnit(id){const unit=state.units.find(u=>u.id===id&&active(u));if(!unit)return;selected=id;cursor={x:unit.x,y:unit.y};aiming=false;mode="move";update();scrollCursor();board.focus({preventScroll:true});}
 function scrollCursor(){const p=iso(cursor.x,cursor.y),rect=board.getBoundingClientRect(),container=document.querySelector(".board-scroll"),x=p.x/1100*rect.width,y=p.y/600*rect.height;if(x<container.scrollLeft+30||x>container.scrollLeft+container.clientWidth-30)container.scrollLeft=Math.max(0,x-container.clientWidth/2);if(y<container.scrollTop+30||y>container.scrollTop+container.clientHeight-30)container.scrollTop=Math.max(0,y-container.clientHeight/2);}
 function moveCursor(command){if(!started||state.status!=="playing")return;const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[command];cursor={x:Math.max(0,Math.min(7,cursor.x+d[0])),y:Math.max(0,Math.min(7,cursor.y+d[1]))};aiming=true;updatePreview();scrollCursor();}
