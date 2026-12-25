@@ -106,16 +106,22 @@ $("cancel").addEventListener("click",()=>{cursor={...state.units.find(u=>u.id===
 function finishTurn(){if(preview?.valid){status("명령을 확인하거나 취소하세요.");return;}aiming=false;adopt({type:"end"});}
 $("undo").addEventListener("click",undo);$("end-turn").addEventListener("click",finishTurn);$("restart").addEventListener("click",()=>choose(state.levelId,replay?.mode??"practice"));$("result-restart").addEventListener("click",()=>choose(state.levelId,replay?.mode??"practice"));$("result-next").addEventListener("click",()=>choose(Math.min(levels.length,state.levelId+1)));
 $("hint").addEventListener("click",()=>{adopt({type:"hint"});if(hinted){$("hint-copy").hidden=false;text("hint-copy",getLevel(state.levelId).hint);}});
+function openMission(id, requestedMode="practice"){
+ if(started && state.status==="playing" && state.levelId===id){
+  focusReturn=board;
+  $("campaign-dialog").close();
+  board.focus({preventScroll:true});
+  status("진행 중인 임무를 이어갑니다.");
+  return;
+ }
+ if(!started && save.current?.levelId===id && replayRun(save.current).state.status==="playing"){
+  restore();
+  return;
+ }
+ choose(id,requestedMode);
+}
 function showDialog(name){stopEffects();focusReturn=document.activeElement;if(name==="campaign-dialog"){
- const list=$("level-list");list.replaceChildren();for(const level of levels){const best=save.bests[level.id],b=node("button",undefined,"level-choice"+(level.id===state.levelId?" current":"")+(best?.independent?" won":""));b.type="button";b.dataset.level=String(level.id);b.append(node("span",String(level.id).padStart(2,"0")+" · v"+level.campaign),node("b",level.name),node("small",level.grade+(best?.independent?" · 독립 "+replayRun(best.independent).summary.score:"")+(best?.assisted?" · 도움 "+replayRun(best.assisted).summary.score:"")));b.addEventListener("click",()=>{
-  if(started&&state.status==="playing"&&state.levelId===level.id){
-   focusReturn=board;
-   $("campaign-dialog").close();
-   status("진행 중인 임무를 이어갑니다.");
-   return;
-  }
-  choose(level.id);
- });list.append(b);}
+ const list=$("level-list");list.replaceChildren();for(const level of levels){const best=save.bests[level.id],b=node("button",undefined,"level-choice"+(level.id===state.levelId?" current":"")+(best?.independent?" won":""));b.type="button";b.dataset.level=String(level.id);b.append(node("span",String(level.id).padStart(2,"0")+" · v"+level.campaign),node("b",level.name),node("small",level.grade+(best?.independent?" · 독립 "+replayRun(best.independent).summary.score:"")+(best?.assisted?" · 도움 "+replayRun(best.assisted).summary.score:"")));b.addEventListener("click",()=>openMission(level.id));list.append(b);}
  }$(name).showModal();}
 $("campaign").addEventListener("click",()=>showDialog("campaign-dialog"));$("help").addEventListener("click",()=>showDialog("help-dialog"));for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>$(b.dataset.close).close());for(const dialog of document.querySelectorAll("dialog"))dialog.addEventListener("close",()=>{(focusReturn??board).focus({preventScroll:true});});for(const b of document.querySelectorAll("[data-cursor]"))b.addEventListener("click",()=>moveCursor(b.dataset.cursor));
 document.addEventListener("keydown",e=>{
@@ -136,9 +142,9 @@ function restore(){
  if(replay.mode==="ranked")replay.mode="practice";const out=replayRun(replay);state=out.state;hinted=out.assisted;past=out.history;events=[];capture=null;started=true;selected=state.units.find(active)?.id??"R";cursor={...state.units.find(u=>u.id===selected)};mode="move";aiming=false;board.dataset.mode=replay.mode;$("hint-copy").hidden=true;for(const d of document.querySelectorAll("dialog[open]"))d.close();update();text("save-status","저장 복원됨");status("저장한 명령까지 복원했습니다.");board.focus({preventScroll:true});
 }
 function setZoom(value){zoom=Math.max(1,Math.min(2.5,value));const container=document.querySelector(".board-scroll");document.querySelector(".board-stage").style.width=Math.floor(container.clientWidth*zoom)+"px";text("zoom-label",Math.round(zoom*100)+"%");$("zoom-out").disabled=zoom===1;$("zoom-in").disabled=zoom===2.5;if(zoom===1){container.scrollLeft=0;container.scrollTop=0;}else scrollCursor();}
-for(const id of ["welcome-tutorial","start-tutorial"])$(id).addEventListener("click",()=>choose(1,"tutorial"));
-$("welcome-master").addEventListener("click",()=>choose(16));$("start-ranked").addEventListener("click",()=>rankingAdapter.start());
-for(const button of document.querySelectorAll("[data-practice-level]"))button.addEventListener("click",()=>choose(Number(button.dataset.practiceLevel)));
+for(const id of ["welcome-tutorial","start-tutorial"])$(id).addEventListener("click",()=>openMission(1,"tutorial"));
+$("welcome-master").addEventListener("click",()=>openMission(16));$("start-ranked").addEventListener("click",()=>rankingAdapter.start());
+for(const button of document.querySelectorAll("[data-practice-level]"))button.addEventListener("click",()=>openMission(Number(button.dataset.practiceLevel)));
 for(const id of ["welcome-restore","restore"])$(id).addEventListener("click",restore);
 $("clear-records").addEventListener("click",()=>showDialog("clear-dialog"));
 $("confirm-clear").addEventListener("click",()=>{const result=clearSave(storage);if(!result.ok){text("save-status","기기 기록을 삭제하지 못했습니다.");return;}$("save-warning").hidden=true;save=emptySave();started=false;replay=null;capture=null;state=createRun(1);past=[];events=[];hinted=false;aiming=false;selected="R";cursor={...state.units[0]};$("hint-copy").hidden=true;$("restore").disabled=true;$("welcome-restore").hidden=true;text("save-status",result.summaryOk?"기록 삭제됨":"기록 삭제됨 · 갤러리 삭제 실패");$("clear-dialog").close();update();showDialog("welcome-dialog");});

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 
 export const checks = {
-  async H01(page) {
+  async H01(page, entry = '[data-level="1"]') {
     const state = async () => [await page.textContent("#ap"), await page.textContent("#turn"),
       await page.textContent("#power"), await page.isEnabled("#undo")];
     await page.click("#welcome-tutorial");
@@ -25,15 +25,18 @@ export const checks = {
     await page.locator("#welcome-dialog").waitFor({state:"hidden"});
     assert.deepEqual(await state(), expected);
     await page.click("#campaign");
-    await page.click('[data-level="1"]');
+    await page.click(entry);
     assert.deepEqual(await state(), expected);
     await page.reload();
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.locator("#welcome-dialog[open]").waitFor();
-    await page.locator("#welcome-restore").press("Enter");
+    await page.locator(entry === "#start-tutorial" ? "#welcome-tutorial" : "#welcome-restore").press("Enter");
     await page.locator("#welcome-dialog").waitFor({state:"hidden"});
     assert.deepEqual(await state(), expected);
     await page.click("#restart");
     assert.equal(await page.isEnabled("#undo"), false);
+  },
+  async I01(page) {
+    await checks.H01(page, "#start-tutorial");
   },
 };
