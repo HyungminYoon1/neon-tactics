@@ -107,7 +107,15 @@ function finishTurn(){if(preview?.valid){status("명령을 확인하거나 취�
 $("undo").addEventListener("click",undo);$("end-turn").addEventListener("click",finishTurn);$("restart").addEventListener("click",()=>choose(state.levelId,replay?.mode??"practice"));$("result-restart").addEventListener("click",()=>choose(state.levelId,replay?.mode??"practice"));$("result-next").addEventListener("click",()=>choose(Math.min(levels.length,state.levelId+1)));
 $("hint").addEventListener("click",()=>{adopt({type:"hint"});if(hinted){$("hint-copy").hidden=false;text("hint-copy",getLevel(state.levelId).hint);}});
 function showDialog(name){stopEffects();focusReturn=document.activeElement;if(name==="campaign-dialog"){
- const list=$("level-list");list.replaceChildren();for(const level of levels){const best=save.bests[level.id],b=node("button",undefined,"level-choice"+(level.id===state.levelId?" current":"")+(best?.independent?" won":""));b.type="button";b.dataset.level=String(level.id);b.append(node("span",String(level.id).padStart(2,"0")+" · v"+level.campaign),node("b",level.name),node("small",level.grade+(best?.independent?" · 독립 "+replayRun(best.independent).summary.score:"")+(best?.assisted?" · 도움 "+replayRun(best.assisted).summary.score:"")));b.addEventListener("click",()=>choose(level.id));list.append(b);}
+ const list=$("level-list");list.replaceChildren();for(const level of levels){const best=save.bests[level.id],b=node("button",undefined,"level-choice"+(level.id===state.levelId?" current":"")+(best?.independent?" won":""));b.type="button";b.dataset.level=String(level.id);b.append(node("span",String(level.id).padStart(2,"0")+" · v"+level.campaign),node("b",level.name),node("small",level.grade+(best?.independent?" · 독립 "+replayRun(best.independent).summary.score:"")+(best?.assisted?" · 도움 "+replayRun(best.assisted).summary.score:"")));b.addEventListener("click",()=>{
+  if(started&&state.status==="playing"&&state.levelId===level.id){
+   focusReturn=board;
+   $("campaign-dialog").close();
+   status("진행 중인 임무를 이어갑니다.");
+   return;
+  }
+  choose(level.id);
+ });list.append(b);}
  }$(name).showModal();}
 $("campaign").addEventListener("click",()=>showDialog("campaign-dialog"));$("help").addEventListener("click",()=>showDialog("help-dialog"));for(const b of document.querySelectorAll("[data-close]"))b.addEventListener("click",()=>$(b.dataset.close).close());for(const dialog of document.querySelectorAll("dialog"))dialog.addEventListener("close",()=>{(focusReturn??board).focus({preventScroll:true});});for(const b of document.querySelectorAll("[data-cursor]"))b.addEventListener("click",()=>moveCursor(b.dataset.cursor));
 document.addEventListener("keydown",e=>{
